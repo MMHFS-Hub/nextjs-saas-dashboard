@@ -1,49 +1,41 @@
-import "@fontsource-variable/public-sans/wght.css";
+import "@fontsource-variable/anek-latin/wdth.css";
 import "./globals.css";
 
-import type { Metadata } from "next";
-import { Navigation } from "@/components/navigation";
-import { SideNotes } from "@/components/side-notes";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { SiteHeader } from "@/components/site-header";
 import { UndoBar } from "@/components/undo-bar";
 
-/** Sets the saved theme before the first paint, so the page never flashes. */
-const THEME_SCRIPT = `try {
-  const theme = localStorage.getItem("dashboard-theme");
-  if (/^(light|dark)$/.test(theme)) document.documentElement.dataset.theme = theme;
-} catch {}`;
+const urdu = localFont({
+  src: "./fonts/daana.woff2",
+  variable: "--urdu",
+  display: "block",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mmhfs-hub.github.io"),
-  title: { default: "Overview | Example Inc.", template: "%s | Example Inc." },
+  title: { default: "Daana | One million payments", template: "%s | Daana" },
   description:
-    "Demo dashboard for a subscription app, built with Next.js and TypeScript: revenue, customers, invoices and team.",
+    "A dashboard in which every payment is a grain. One million of them move to answer your question, live in the browser.",
   twitter: { card: "summary_large_image" },
 };
+
+export const viewport: Viewport = { themeColor: "#161b36" };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // The script changes data-theme before React starts. That is expected here.
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
-      <body className="binder min-h-dvh">
+    <html lang="en" className={urdu.variable}>
+      <body className="min-h-dvh">
         <a
           href="#content"
-          className="button button-main sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-10"
+          className="button button-main sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30"
         >
           Skip to the content
         </a>
-        <Navigation />
-        <main
-          id="content"
-          className="px-5 py-8 md:col-start-2 md:px-10 md:py-11 xl:px-14"
-        >
-          <div className="mx-auto max-w-6xl">{children}</div>
-        </main>
-        <SideNotes />
+        <SiteHeader />
+        <main id="content">{children}</main>
         <UndoBar />
       </body>
     </html>

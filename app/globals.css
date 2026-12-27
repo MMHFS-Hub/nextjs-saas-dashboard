@@ -1,241 +1,383 @@
 @import "tailwindcss";
 
-@custom-variant tall (@media (min-height: 38rem));
-
-/* light-dark() picks the first colour in light mode and the second in dark. */
 @theme {
-  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: light-dark(#ffffff, #11151f);
-  --color-desk: light-dark(#edf1f7, #0a0d14);
-  --color-ink: light-dark(#141a2a, #e8ecf5);
-  --color-muted: light-dark(#566079, #9aa4ba);
-  --color-rule: light-dark(#d8deea, #283044);
-  --color-edge: light-dark(#8791a8, #626d87);
-  --color-gain: light-dark(#1f4bd8, #6e93ff);
-  --color-loss: light-dark(#c2410c, #e0763c);
+  /* Indigo cloth, as on a market stall, and what lies on it. */
+  --color-cloth: #1c2342;
+  --color-deep: #161b36;
+  --color-fold: #262e55;
+  --color-line: #3b4574;
+  --color-ink: #f5efdf;
+  --color-soft: #b4bad9;
+  --color-rice: #f0e6cc;
+  --color-chana: #f0a91f;
+  --color-masoor: #e8603a;
+  /* The same red, light enough for small text. */
+  --color-masoor-light: #ff8f6e;
+  --color-moong: #2f8f83;
+  --color-lobia: #9a7be0;
 }
 
 @layer base {
-  :root {
-    color-scheme: light dark;
-  }
-
-  :root[data-theme="light"] {
-    color-scheme: light;
-  }
-
-  :root[data-theme="dark"] {
+  /* The same colour above the first line and below the last one, however far one pulls. */
+  html {
+    --header: 3.75rem;
+    --gutter: 1rem;
+    /* The space for the numbers beside the picture. */
+    --axis: 2.125rem;
     color-scheme: dark;
+    background: var(--color-deep);
+    overscroll-behavior-y: none;
+
+    @media (min-width: 40rem) {
+      --gutter: 1.75rem;
+      --axis: 3.5rem;
+    }
   }
 
   body {
-    background: var(--color-paper);
+    background: var(--color-cloth);
     color: var(--color-ink);
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    font-size: 1rem;
+    line-height: 1.45;
   }
 
-  h1 {
-    font-size: clamp(1.625rem, 1.1rem + 2vw, 2.625rem);
-    font-weight: 640;
-    letter-spacing: -0.028em;
-    line-height: 1.12;
+  h1,
+  h2 {
+    font-stretch: 112%;
+    font-weight: 560;
+    letter-spacing: -0.012em;
+    line-height: 1.15;
     text-wrap: balance;
   }
 
+  h1 {
+    font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2.125rem);
+  }
+
   h2 {
-    font-size: 1.1875rem;
-    font-weight: 640;
-    letter-spacing: -0.012em;
-    line-height: 1.3;
+    font-size: 1.0625rem;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gain);
+    outline: 2px solid var(--color-chana);
     outline-offset: 2px;
   }
 
   button:not(:disabled),
-  select:not(:disabled),
-  input[type="radio"] {
+  select:not(:disabled) {
     cursor: pointer;
-  }
-}
-
-/* On wide screens: the tabs on the desk at the left, the open page beside it. */
-@utility binder {
-  @variant md {
-    display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr);
-
-    & > * {
-      grid-row: 1;
-    }
-
-    &::before {
-      content: "";
-      grid-area: 1 / 1;
-      border-inline-end: 1px solid var(--color-rule);
-      background: var(--color-desk);
-    }
-  }
-}
-
-/* The open page has a tab that runs into the paper. */
-@utility tab {
-  display: block;
-  position: relative;
-  border: 1px solid transparent;
-  border-radius: 0.25rem 0.25rem 0 0;
-  padding: 0.5rem 0.3125rem;
-  color: var(--color-muted);
-  font-size: 0.8125rem;
-
-  &:hover {
-    color: var(--color-ink);
-  }
-
-  &[aria-current="page"] {
-    border-color: var(--color-rule) var(--color-rule) var(--color-paper);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    font-weight: 600;
-  }
-
-  @variant md {
-    margin-inline-end: -1px;
-    border-radius: 0.25rem 0 0 0.25rem;
-    padding: 0.5rem 0.875rem;
-    font-size: 0.9375rem;
-
-    &[aria-current="page"] {
-      border-color: var(--color-rule) var(--color-paper) var(--color-rule)
-        var(--color-rule);
-    }
-  }
-}
-
-/*
- * An invisible slider lies over the chart. It gives clicking, dragging and the
- * arrow keys for free. Its thumb is as wide as one month, so both line up.
- */
-@utility month-slider {
-  appearance: none;
-  opacity: 0;
-  cursor: pointer;
-
-  &::-webkit-slider-thumb {
-    appearance: none;
-    width: calc(100cqw / var(--months));
-    height: 100%;
-  }
-
-  &::-moz-range-thumb {
-    border: 0;
-    width: calc(100cqw / var(--months));
-    height: 100%;
-  }
-}
-
-/*
- * A ruled table, like a page in a ledger.
- * :where() keeps these rules weak, so any class on a cell can change them.
- */
-@utility ledger {
-  width: 100%;
-  border-collapse: collapse;
-
-  :where(&) :where(th, td) {
-    border-bottom: 1px solid var(--color-rule);
-    padding-block: 0.6875rem;
-    text-align: start;
-    font-weight: 400;
-  }
-
-  :where(&) :where(th, td):where(:not(:last-child)) {
-    padding-inline-end: 1.25rem;
-  }
-
-  :where(&) :where(thead th) {
-    border-bottom-color: var(--color-ink);
-    color: var(--color-muted);
-    vertical-align: bottom;
-    white-space: nowrap;
-  }
-
-  :where(&) .number {
-    text-align: end;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-}
-
-/* Bookkeepers put one line above a total and two lines below it. */
-@utility total-row {
-  font-weight: 640;
-
-  & > :is(th, td) {
-    border-top: 1px solid var(--color-ink);
-    border-bottom: 3px double var(--color-ink);
-    font-weight: inherit;
   }
 }
 
 @utility button {
   display: inline-flex;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-edge);
-  border-radius: 0.25rem;
-  padding-inline: 1rem;
-  font-weight: 560;
+  border: 1px solid var(--color-line);
+  border-radius: 0.3rem;
+  padding: 0.2rem 1.1rem 0;
+  font-weight: 540;
   white-space: nowrap;
 
   &:hover:not(:disabled) {
-    background: var(--color-desk);
-  }
-
-  &:disabled {
-    border-color: var(--color-rule);
-    color: var(--color-muted);
+    border-color: var(--color-soft);
   }
 }
 
 @utility button-main {
   border-color: transparent;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-rice);
+  color: var(--color-deep);
 
   &:hover:not(:disabled) {
-    background: var(--color-gain);
-  }
-
-  &:disabled {
-    background: var(--color-desk);
+    background: #fff;
   }
 }
 
 @utility field {
   min-height: 2.5rem;
-  border: 1px solid var(--color-edge);
-  border-radius: 0.25rem;
-  background: var(--color-paper);
-  padding-inline: 0.75rem;
+  border: 1px solid #6b76a8;
+  border-radius: 0.3rem;
+  background: var(--color-deep);
+  padding: 0.2rem 0.85rem 0;
+
+  &::placeholder {
+    color: var(--color-soft);
+  }
 
   &[aria-invalid="true"] {
-    border-color: var(--color-loss);
+    border-color: var(--color-masoor);
   }
 }
 
 @utility text-link {
   text-decoration: underline;
-  text-decoration-color: var(--color-edge);
-  text-underline-offset: 0.2em;
+  text-decoration-color: #6b76a8;
+  text-underline-offset: 0.22em;
 
   &:hover {
-    color: var(--color-gain);
     text-decoration-color: currentColor;
+  }
+}
+
+.logo-urdu {
+  font: 400 1.25rem/1 var(--urdu);
+}
+
+/* Every page has the same frame: the work on the left, lists and tools on the right. */
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 64rem) {
+    height: calc(100dvh - var(--header));
+    min-height: 34rem;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 20rem;
+  }
+}
+
+.frame-side {
+  background: var(--color-deep);
+
+  @media (min-width: 64rem) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+    /* Whatever does not fit fades out, so that one can see that there is more. */
+    mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+    padding-bottom: 1.25rem;
+  }
+}
+
+/* A line with tabs on it. The one that is open stands on a yellow piece of it. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  margin-inline: var(--gutter);
+  border-bottom: 1px solid var(--color-line);
+
+  [role="group"] {
+    display: flex;
+    gap: clamp(1rem, 1.7vw, 1.75rem);
+    margin-bottom: -1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  [role="group"] button {
+    border-bottom: 2px solid transparent;
+    padding: 0.55rem 0 0.4rem;
+    color: var(--color-soft);
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--color-ink);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-chana);
+      color: var(--color-ink);
+    }
+  }
+}
+
+.stage {
+  position: relative;
+  height: 62svh;
+  min-height: 22rem;
+
+  @media (min-width: 64rem) {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+.stage-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-soft);
+  font-size: 0.875rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: appear 0.5s both;
+
+  &[data-over="true"] {
+    color: var(--color-deep);
+    font-weight: 620;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Lines from edge to edge, words in line with the title. */
+.team {
+  width: 100%;
+  border-top: 1px solid var(--color-line);
+  border-collapse: collapse;
+  text-align: start;
+
+  th,
+  td {
+    height: 3.75rem;
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.1rem 1.25rem 0 0;
+    text-align: start;
+    font-weight: 400;
+  }
+
+  thead th {
+    height: 2.5rem;
+    color: var(--color-soft);
+    font-size: 0.9375rem;
+  }
+
+  tr > :first-child {
+    padding-inline-start: var(--gutter);
+  }
+
+  tr > :last-child {
+    padding-inline-end: var(--gutter);
+    text-align: end;
+  }
+}
+
+/* The list of customers. It shows as many columns as there is room for. */
+.people {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.people-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.people-line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.1rem var(--gutter) 0;
+
+  &[role="row"]:not(.people-head):hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+
+  &[data-open="true"] {
+    background: var(--color-fold);
+  }
+
+  .people-country,
+  .people-plan,
+  .people-since,
+  .people-beads,
+  .people-failed {
+    display: none;
+  }
+
+  @container (min-width: 44rem) {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 7rem 4.5rem 7rem;
+
+    .people-country,
+    .people-failed {
+      display: block;
+    }
+
+    .people-plan {
+      display: flex;
+    }
+
+    .people-small {
+      display: none;
+    }
+  }
+
+  @container (min-width: 68rem) {
+    grid-template-columns:
+      minmax(0, 1.3fr) minmax(0, 1fr)
+      7rem 7rem 14.25rem 4.5rem 7rem;
+
+    .people-since,
+    .people-beads {
+      display: block;
+    }
+  }
+}
+
+.people-head {
+  height: 2.5rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-soft);
+  font-size: 0.9375rem;
+}
+
+/* The rim of the loupe. What is in it is drawn by the graphics card. */
+.loupe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 3px solid var(--color-rice);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 0.6rem 1.8rem rgb(5 8 25 / 0.6),
+    inset 0 0 1.4rem rgb(5 8 25 / 0.55);
+  pointer-events: none;
+}
+
+.brush-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5rem;
+  margin-left: -0.75rem;
+  cursor: ew-resize;
+  touch-action: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 1px);
+    background: var(--color-rice);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 0.3125rem);
+    top: calc(50% - 0.8rem);
+    width: 0.625rem;
+    height: 1.6rem;
+    border-radius: 0.2rem;
+    background: var(--color-rice);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

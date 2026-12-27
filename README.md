@@ -1,31 +1,38 @@
-# SaaS dashboard
+# Daana: a dashboard that shows one million payments, one grain for each
 
-An admin dashboard for a subscription app: revenue, customers, invoices and team.
-Pick any month in the chart, and the page explains what changed, down to the last dollar.
+Most dashboards draw bars that stand for the data. Here the bars **are** the data: every payment is a grain, and a million of them move to answer your question. Point at one and you see who paid, how much and when.
 
-**[Open the live demo](https://mmhfs-hub.github.io/nextjs-saas-dashboard/)**
+**[Open the live dashboard](https://mmhfs-hub.github.io/nextjs-saas-dashboard/)**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp">
-  <img alt="Overview with the sentence: in December, revenue grew by $1,027 to $23,007 a month" src="docs/overview-light.webp">
-</picture>
+![One million payments in columns, coloured by plan](docs/when.webp)
 
-> Demo project. All companies, people and figures are made up.
-> Your changes stay in your browser, and one click brings the sample data back.
+> Demo project. The company, its customers and all payments are made up, and they are made in your browser.
 
 ## What you can do in it
 
-- See new customers, upgrades, downgrades and cancellations of every month
-- Search, filter and sort 260 customers, and export the result for Excel
-- Change or cancel a plan, and watch the revenue follow at once
-- Mark invoices as paid, and see what is still open
-- Invite people and give them a role. The last owner can't be removed by accident
-- Take back any change with Undo
-- Use it in light or dark, with a phone or with only a keyboard
+- **Arrange a million payments** by week, country, amount, hour, plan or loyalty, and watch them run to their new places
+- **Ask in plain words:** "failed bank transfers in Germany since October over $100"
+- **See what was unusual.** The dashboard finds odd days by itself and says what the payments behind them have in common
+- **Look at a single payment** with the loupe, in the middle of a million
+- **Click on anything to filter it.** Every list counts along, and every picture has a link that you can share
+- **Export what you see** as a file for Excel
+- **Search 84,780 customers**, sort them, and open one to see every payment
 
-| Customer                                                                 | Invoices                                                              | On a phone                                   |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------- |
-| ![A customer with plan, history and latest invoices](docs/customer.webp) | ![Overdue invoices, with one just marked as paid](docs/invoices.webp) | ![The dashboard on a phone](docs/phone.webp) |
+|                                                                         |                                                                                           |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ![Every country as a round heap of payments](docs/where.webp)           | ![An odd day in October, explained: failed bank transfers in Germany](docs/why.webp)      |
+| ![A loupe over the columns, with the payment under it](docs/loupe.webp) | ![The list of customers, with the payments of one of them beside it](docs/customers.webp) |
+
+## How it keeps up with a million
+
+- **Columns instead of objects.** Payments live in typed arrays: time, cents, customer, plan and so on. A filter is one walk over them. See [`lib/engine/filter.ts`](lib/engine/filter.ts).
+- **Off the page.** Filtering, counting and placing happen in a worker, so the page never stands still. While you drag, only the newest question is answered. See [`lib/engine/client.ts`](lib/engine/client.ts).
+- **The graphics card moves the grains.** A new picture is one buffer with a million places. A move that starts in the middle of another goes on from where every grain is at that moment. Written in WebGL 2, without a library. See [`lib/view/grains.ts`](lib/view/grains.ts).
+- **Finding a grain again takes no search.** The way a payment was placed can be turned round, from a point on the screen to a row in the data. See [`lib/engine/layout.ts`](lib/engine/layout.ts).
+
+## How it explains an odd day
+
+It compares every day with the same weekday in the weeks around it. For a day that stands out, it looks for the smallest group that explains nearly all of the extra payments: a way to pay, a country, a plan or an amount. Nobody tells it where to look, and the tests check that it finds the four things that went wrong in the data. See [`lib/engine/why.ts`](lib/engine/why.ts).
 
 ## Run it on your computer
 
@@ -40,34 +47,29 @@ Then open http://localhost:3000.
 
 | Command         | What it does                       |
 | --------------- | ---------------------------------- |
-| `npm test`      | Runs the 42 tests                  |
+| `npm test`      | Runs the 85 tests                  |
 | `npm run lint`  | Checks the code style              |
 | `npm run build` | Writes the finished site to `out/` |
 
 ## How it is built
 
-Next.js 16, React 19, TypeScript and Tailwind CSS. No chart library and no table library: the chart is one small file, so the page stays light and every detail can change.
+Next.js 16, React 19, TypeScript and Tailwind CSS. No library for charts, tables or dates.
 
 ```
 app/          pages
-components/   parts of the pages
-lib/          metrics, state, tables and texts, without any screen code
-tests/        tests for everything in lib/
+components/   the picture, the lists, the strip of time, customers and team
+lib/data/     makes the payments: one seed, the same data for everyone
+lib/engine/   filters, places, customers and odd days, all in a worker
+lib/ask/      turns a question into a filter
+lib/view/     the grains, the words and the address
+tests/        tests for everything in lib/, against a slow and simple search
 ```
 
-Lighthouse, Google's test for websites, gives the pages 100 of 100 for accessibility, best practices and SEO (tested in December 2026).
+## Use it with your own payments
 
-Three choices worth a look:
+The pages only ask the worker, and the worker only needs the columns in [`lib/data/make.ts`](lib/data/make.ts). Fill them from Stripe, from a database or from a file, and everything else stays the same.
 
-- **The figures always add up.** New, upgraded, downgraded and cancelled together are exactly the difference with the month before. A test proves it for every month. See `lib/metrics.ts`.
-- **The app saves what you did, not the result.** The state is the sample data plus a list of your actions. That makes undo, reset and two open tabs simple. See `lib/store.ts`.
-- **Safe exports.** A name that starts like a formula can't run in the spreadsheet of the person who opens the file. See `lib/csv.ts`.
-
-## What a real dashboard adds
-
-Sign-in, a database and payments. My [Node.js API](https://github.com/MMHFS-Hub/nodejs-saas-api) shows that part: accounts, teams with roles, and Stripe billing. I can connect the two and fit them to your app.
-
-**Muhammad Hammad**, full stack developer: [Fiverr](https://www.fiverr.com/hammadwebexpert) · [CodesKitchen](https://codeskitchen.com) · [more projects](https://github.com/MMHFS-Hub)
+**Muhammad Hammad**, full stack developer. [More projects](https://github.com/MMHFS-Hub)
 
 ## License
 

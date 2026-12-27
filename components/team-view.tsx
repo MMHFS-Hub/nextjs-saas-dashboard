@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { inviteProblem, isLastOwner } from "@/lib/state";
-import { dispatch, useStore } from "@/lib/store";
-import { ROLE_LABELS } from "@/lib/text";
-import { ROLES, type Role } from "@/lib/types";
+import { dispatch, useStore } from "@/lib/team/store";
+import {
+  inviteProblem,
+  isLastOwner,
+  ROLE_NAMES,
+  ROLES,
+  type Role,
+} from "@/lib/team/team";
 
 const ROLE_IDS = Object.keys(ROLES) as Role[];
 
@@ -13,100 +17,114 @@ export function TeamView() {
   const { members } = state;
 
   return (
-    <>
-      <h1>
-        {members.length === 1
-          ? "You are the only one in the team."
-          : `${members.length} people work in this account.`}
-      </h1>
+    <div className="frame">
+      <div className="min-w-0 overflow-y-auto pb-6 lg:row-span-2">
+        <div className="px-(--gutter) pt-5 pb-4">
+          <h1>
+            {members.length === 1
+              ? "You are the only one in the team."
+              : `${members.length} people work in this account.`}
+          </h1>
+          <p className="mt-1 text-[1.0625rem] text-soft">
+            Change a role and it counts at once. Everything can be undone.
+          </p>
+        </div>
 
-      <table className="mt-8 ledger">
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Role</th>
-            <th>
-              <span className="sr-only">Action</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((member) => {
-            const mustStay = isLastOwner(state, member.id);
-
-            return (
-              <tr key={member.id}>
-                <th scope="row">
-                  <span className="font-semibold wrap-anywhere">
-                    {member.name}
-                  </span>
-                  <span className="block text-muted wrap-anywhere max-sm:text-sm">
-                    {member.name === member.email ? "Invited" : member.email}
-                  </span>
-                </th>
-                <td>
-                  <select
-                    className="field"
-                    aria-label={`Role of ${member.name}`}
-                    value={member.role}
-                    disabled={mustStay}
-                    onChange={(event) =>
-                      dispatch({
-                        type: "changeRole",
-                        memberId: member.id,
-                        role: event.target.value as Role,
-                      })
-                    }
-                  >
-                    {ROLE_IDS.map((role) => (
-                      <option key={role} value={role}>
-                        {ROLE_LABELS[role]}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td className="text-end">
-                  {mustStay ? (
-                    <span className="text-muted max-sm:hidden">
-                      The last owner can&apos;t leave
+        <table className="team">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col" className="max-sm:hidden">
+                Email address
+              </th>
+              <th scope="col">Role</th>
+              <th>
+                <span className="sr-only">Action</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((member) => {
+              const mustStay = isLastOwner(state, member.id);
+              const invited = member.name === member.email;
+              return (
+                <tr key={member.id}>
+                  <th scope="row">
+                    <span className="font-semibold wrap-anywhere">
+                      {member.name}
                     </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="text-link"
-                      aria-label={`Remove ${member.name}`}
-                      onClick={() =>
-                        dispatch({ type: "removeMember", memberId: member.id })
+                    <span className="block text-[0.9375rem] font-normal wrap-anywhere text-soft sm:hidden">
+                      {invited ? "Invited" : member.email}
+                    </span>
+                  </th>
+                  <td className="wrap-anywhere text-soft max-sm:hidden">
+                    {invited ? "Invited, no answer yet" : member.email}
+                  </td>
+                  <td>
+                    <select
+                      className="field"
+                      aria-label={`Role of ${member.name}`}
+                      value={member.role}
+                      disabled={mustStay}
+                      onChange={(event) =>
+                        dispatch({
+                          type: "changeRole",
+                          memberId: member.id,
+                          role: event.target.value as Role,
+                        })
                       }
                     >
-                      Remove
-                    </button>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-
-      <div className="mt-14 grid gap-x-14 gap-y-12 lg:grid-cols-2">
-        <InviteForm />
-        <section>
-          <h2>What each role can do</h2>
-          <dl className="mt-3 border-t border-ink">
-            {ROLE_IDS.map((role) => (
-              <div
-                key={role}
-                className="grid grid-cols-[6rem_1fr] border-b border-rule py-2.5"
-              >
-                <dt className="font-semibold">{ROLE_LABELS[role]}</dt>
-                <dd>{ROLES[role]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+                      {ROLE_IDS.map((role) => (
+                        <option key={role} value={role}>
+                          {ROLE_NAMES[role]}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    {mustStay ? (
+                      <span className="text-soft max-md:hidden">
+                        The last owner stays
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="text-link"
+                        aria-label={`Remove ${member.name}`}
+                        onClick={() =>
+                          dispatch({
+                            type: "removeMember",
+                            memberId: member.id,
+                          })
+                        }
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
-    </>
+
+      <aside
+        aria-label="Invite and roles"
+        className="frame-side px-(--gutter) py-5 max-lg:border-t max-lg:border-line lg:row-span-2 lg:border-l lg:border-line lg:px-6"
+      >
+        <InviteForm />
+        <h2 className="mt-8">What each role can do</h2>
+        <dl className="mt-3 border-t border-line">
+          {ROLE_IDS.map((role) => (
+            <div key={role} className="border-b border-line pt-2.5 pb-2">
+              <dt className="font-semibold">{ROLE_NAMES[role]}</dt>
+              <dd className="text-soft">{ROLES[role]}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    </div>
   );
 }
 
@@ -132,42 +150,48 @@ function InviteForm() {
   }
 
   return (
-    <form onSubmit={invite} noValidate>
-      <h2>Invite someone</h2>
-      <p className="mt-1 text-muted">This demo does not send a real email.</p>
-
-      <div className="mt-4 flex flex-wrap items-end gap-3">
-        <label className="grid grow gap-1">
-          Email address
-          <input
-            type="email"
-            autoComplete="off"
-            className="field"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={Boolean(problem)}
-            aria-describedby="invite-problem"
-          />
-        </label>
-        <label className="grid gap-1">
-          Role
-          <select
-            className="field"
-            value={role}
-            onChange={(event) => setRole(event.target.value as Role)}
-          >
-            {ROLE_IDS.map((option) => (
-              <option key={option} value={option}>
-                {ROLE_LABELS[option]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="button button-main">Invite</button>
+    <form onSubmit={invite} noValidate className="grid gap-3">
+      <div>
+        <h2>Invite someone</h2>
+        <p className="mt-1 text-soft">This demo does not send a real email.</p>
       </div>
-      <p id="invite-problem" role="alert" className="mt-2 text-loss">
-        {problem}
-      </p>
+      <label className="grid gap-1">
+        Email address
+        <input
+          type="email"
+          autoComplete="off"
+          className="field"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setProblem(undefined);
+          }}
+          aria-invalid={Boolean(problem)}
+          aria-describedby="invite-problem"
+        />
+        <span
+          id="invite-problem"
+          role="alert"
+          className="text-[0.9375rem] text-masoor-light empty:hidden"
+        >
+          {problem}
+        </span>
+      </label>
+      <label className="grid gap-1">
+        Role
+        <select
+          className="field"
+          value={role}
+          onChange={(event) => setRole(event.target.value as Role)}
+        >
+          {ROLE_IDS.map((option) => (
+            <option key={option} value={option}>
+              {ROLE_NAMES[option]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="button button-main mt-1">Send the invitation</button>
     </form>
   );
 }

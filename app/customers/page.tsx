@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { CustomersView } from "@/components/customers-view";
+import { CustomersLoader } from "@/components/customers/loader";
 
 export const metadata: Metadata = { title: "Customers" };
 
 export default function CustomersPage() {
-  return <CustomersView />;
+  return <CustomersLoader />;
 }

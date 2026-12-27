@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { Action } from "@/lib/state";
+import { SAMPLE, type Action } from "@/lib/team/team";
 
-const KEY = "dashboard-actions";
-const rename: Action = { type: "renameCompany", name: "Mine" };
+const KEY = "daana-team";
+const promote: Action = { type: "changeRole", memberId: "m2", role: "owner" };
 
 /** A new copy of the store, as after a reload of the page. */
 async function openPage(saved?: string) {
@@ -15,7 +15,7 @@ async function openPage(saved?: string) {
   });
   vi.resetModules();
 
-  const store = await import("@/lib/store");
+  const store = await import("@/lib/team/store");
   return { ...store, saved: () => storage.get(KEY) };
 }
 
@@ -25,29 +25,29 @@ beforeEach(() => {
 
 it("keeps a change after a reload", async () => {
   const first = await openPage();
-  first.dispatch(rename);
-  expect(first.getSnapshot().state.company).toBe("Mine");
+  first.dispatch(promote);
+  expect(first.getSnapshot().state.members[1].role).toBe("owner");
 
   const second = await openPage(first.saved());
-  expect(second.getSnapshot().state.company).toBe("Mine");
+  expect(second.getSnapshot().state.members[1].role).toBe("owner");
 });
 
 it("takes back only the last change", async () => {
   const { dispatch, undo, getSnapshot } = await openPage();
 
-  dispatch(rename);
+  dispatch(promote);
   dispatch({ type: "removeMember", memberId: "m3" });
   undo();
 
-  expect(getSnapshot().state.company).toBe("Mine");
-  expect(getSnapshot().state.members).toHaveLength(3);
+  expect(getSnapshot().state.members[1].role).toBe("owner");
+  expect(getSnapshot().state.members).toHaveLength(SAMPLE.members.length);
 });
 
 it("says what happened, for ten seconds", async () => {
   const { dispatch, getSnapshot } = await openPage();
 
-  dispatch(rename);
-  expect(getSnapshot().notice).toBe("The company is now called Mine.");
+  dispatch(promote);
+  expect(getSnapshot().notice).toBe("Ayesha Khan is now an owner.");
 
   vi.advanceTimersByTime(10_000);
   expect(getSnapshot().notice).toBeNull();
@@ -58,6 +58,6 @@ it.each(["{broken", '"text"', "null"])(
   async (saved) => {
     const { getSnapshot } = await openPage(saved);
 
-    expect(getSnapshot().state.company).toBe("Example Inc.");
+    expect(getSnapshot().state.members).toHaveLength(SAMPLE.members.length);
   },
 );

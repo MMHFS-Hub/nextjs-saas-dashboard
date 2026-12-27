@@ -1,5 +1,5 @@
-import { Overview } from "@/components/overview";
+import { ExplorerLoader } from "@/components/explorer/loader";
 
-export default function OverviewPage() {
-  return <Overview />;
+export default function PaymentsPage() {
+  return <ExplorerLoader />;
 }

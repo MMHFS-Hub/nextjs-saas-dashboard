@@ -16,7 +16,7 @@ export function toCsv(rows: Row[]): string {
     .join("\r\n");
 }
 
-function cell(value: string | number): string {
+export function cell(value: string | number): string {
   if (typeof value === "number") return String(value);
 
   const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
