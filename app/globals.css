@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+@custom-variant tall (@media (min-height: 38rem));
+
+/* light-dark() picks the first colour in light mode and the second in dark. */
+@theme {
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: light-dark(#ffffff, #11151f);
+  --color-desk: light-dark(#edf1f7, #0a0d14);
+  --color-ink: light-dark(#141a2a, #e8ecf5);
+  --color-muted: light-dark(#566079, #9aa4ba);
+  --color-rule: light-dark(#d8deea, #283044);
+  --color-edge: light-dark(#8791a8, #626d87);
+  --color-gain: light-dark(#1f4bd8, #6e93ff);
+  --color-loss: light-dark(#c2410c, #e0763c);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: clamp(1.625rem, 1.1rem + 2vw, 2.625rem);
+    font-weight: 640;
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: 1.1875rem;
+    font-weight: 640;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gain);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  input[type="radio"] {
+    cursor: pointer;
+  }
+}
+
+/* On wide screens: the tabs on the desk at the left, the open page beside it. */
+@utility binder {
+  @variant md {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+
+    & > * {
+      grid-row: 1;
+    }
+
+    &::before {
+      content: "";
+      grid-area: 1 / 1;
+      border-inline-end: 1px solid var(--color-rule);
+      background: var(--color-desk);
+    }
+  }
+}
+
+/* The open page has a tab that runs into the paper. */
+@utility tab {
+  display: block;
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 0.25rem 0.25rem 0 0;
+  padding: 0.5rem 0.3125rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  &[aria-current="page"] {
+    border-color: var(--color-rule) var(--color-rule) var(--color-paper);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  @variant md {
+    margin-inline-end: -1px;
+    border-radius: 0.25rem 0 0 0.25rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+
+    &[aria-current="page"] {
+      border-color: var(--color-rule) var(--color-paper) var(--color-rule)
+        var(--color-rule);
+    }
+  }
+}
+
+/*
+ * An invisible slider lies over the chart. It gives clicking, dragging and the
+ * arrow keys for free. Its thumb is as wide as one month, so both line up.
+ */
+@utility month-slider {
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: calc(100cqw / var(--months));
+    height: 100%;
+  }
+
+  &::-moz-range-thumb {
+    border: 0;
+    width: calc(100cqw / var(--months));
+    height: 100%;
+  }
+}
+
+/*
+ * A ruled table, like a page in a ledger.
+ * :where() keeps these rules weak, so any class on a cell can change them.
+ */
+@utility ledger {
+  width: 100%;
+  border-collapse: collapse;
+
+  :where(&) :where(th, td) {
+    border-bottom: 1px solid var(--color-rule);
+    padding-block: 0.6875rem;
+    text-align: start;
+    font-weight: 400;
+  }
+
+  :where(&) :where(th, td):where(:not(:last-child)) {
+    padding-inline-end: 1.25rem;
+  }
+
+  :where(&) :where(thead th) {
+    border-bottom-color: var(--color-ink);
+    color: var(--color-muted);
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  :where(&) .number {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+/* Bookkeepers put one line above a total and two lines below it. */
+@utility total-row {
+  font-weight: 640;
+
+  & > :is(th, td) {
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 3px double var(--color-ink);
+    font-weight: inherit;
+  }
+}
+
+@utility button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.25rem;
+  padding-inline: 1rem;
+  font-weight: 560;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: var(--color-desk);
+  }
+
+  &:disabled {
+    border-color: var(--color-rule);
+    color: var(--color-muted);
+  }
+}
+
+@utility button-main {
+  border-color: transparent;
+  background: var(--color-ink);
+  color: var(--color-paper);
+
+  &:hover:not(:disabled) {
+    background: var(--color-gain);
+  }
+
+  &:disabled {
+    background: var(--color-desk);
+  }
+}
+
+@utility field {
+  min-height: 2.5rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.25rem;
+  background: var(--color-paper);
+  padding-inline: 0.75rem;
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-loss);
+  }
+}
+
+@utility text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-edge);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--color-gain);
+    text-decoration-color: currentColor;
+  }
+}
