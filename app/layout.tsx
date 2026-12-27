@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: { default: "Overview | Example Inc.", template: "%s | Example Inc." },
   description:
     "Demo dashboard for a subscription app, built with Next.js and TypeScript: revenue, customers, invoices and team.",
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

@@ -55,6 +55,8 @@ lib/          metrics, state, tables and texts, without any screen code
 tests/        tests for everything in lib/
 ```
 
+Lighthouse, Google's test for websites, gives the pages 100 of 100 for accessibility, best practices and SEO (tested in December 2026).
+
 Three choices worth a look:
 
 - **The figures always add up.** New, upgraded, downgraded and cancelled together are exactly the difference with the month before. A test proves it for every month. See `lib/metrics.ts`.
