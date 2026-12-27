@@ -449,7 +449,7 @@ function countryNames(
     const [cx, cy] = [heap.x + r, heap.y + r];
     const half = heap.name.length * 3.7 * density;
     // Large grains leave gaps, in which a name could not be read.
-    if (step < 7 * density && r > half + 4 * density && r > 24 * density) {
+    if (step < 7 * density && r > half + density && r > 24 * density) {
       list.push({
         x: cx,
         y: cy,

@@ -210,7 +210,14 @@ export function Stage({
           onOpen(layout.heaps[at]);
         }}
       />
-      {layout && <Labels layout={layout} density={density} />}
+      {layout && (
+        <Labels
+          layout={layout}
+          density={density}
+          after={result.seconds > 1 ? result.seconds * 0.62 : 0}
+          under={pointer?.loupe ? pointer.heap?.name : undefined}
+        />
+      )}
       {pointer?.loupe && (
         <div
           className="loupe"
@@ -236,9 +243,21 @@ export function Stage({
   );
 }
 
-function Labels({ layout, density }: { layout: Layout; density: number }) {
+function Labels({
+  layout,
+  density,
+  after,
+  under,
+}: {
+  layout: Layout;
+  density: number;
+  /** Names wait until the grains are nearly there. In seconds. */
+  after: number;
+  /** The name of the heap under the loupe. It would only be in the way. */
+  under?: string;
+}) {
   return (
-    <div aria-hidden>
+    <div aria-hidden style={{ "--after": `${after}s` } as React.CSSProperties}>
       {layout.labels.map((label, i) => {
         const x = label.x / density;
         const y = label.y / density;
@@ -253,6 +272,7 @@ function Labels({ layout, density }: { layout: Layout; density: number }) {
             )}
             <span
               data-over={label.over ?? false}
+              hidden={label.over && label.text === under}
               className="stage-label"
               style={{
                 left: axis ? "var(--gutter)" : x,
@@ -291,7 +311,7 @@ function Note({
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute top-0 left-0 z-10 w-64 rounded border border-line bg-deep/95 px-4 pt-3 pb-2.5 text-[0.9375rem] leading-snug"
+      className="pointer-events-none absolute top-0 left-0 z-10 w-64 rounded border border-line bg-deep px-4 pt-3 pb-2.5 text-[0.9375rem] leading-snug"
       style={{
         translate: `${right ? x + beside : x - beside - 256}px ${Math.max(8, y - 74)}px`,
       }}

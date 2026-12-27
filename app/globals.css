@@ -208,7 +208,7 @@
   line-height: 1.1;
   white-space: nowrap;
   pointer-events: none;
-  animation: appear 0.5s both;
+  animation: appear 0.5s var(--after, 0s) both;
 
   &[data-over="true"] {
     color: var(--color-deep);
