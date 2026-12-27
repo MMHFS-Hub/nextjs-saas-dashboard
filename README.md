@@ -4,7 +4,7 @@ Most dashboards draw bars that stand for the data. Here the bars **are** the dat
 
 **[Open the live dashboard](https://mmhfs-hub.github.io/nextjs-saas-dashboard/)**
 
-![One million payments in columns, coloured by plan](docs/when.webp)
+[![One million grains fly from columns by week to countries, to the hours of a week, to amounts, and back](docs/daana.webp)](https://mmhfs-hub.github.io/nextjs-saas-dashboard/)
 
 > Demo project. The company, its customers and all payments are made up, and they are made in your browser.
 
