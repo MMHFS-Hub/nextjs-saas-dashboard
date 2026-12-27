@@ -419,6 +419,18 @@ function scale(
 
 type Box = [x0: number, y0: number, x1: number, y1: number];
 
+/** How wide a name gets, in CSS pixels. The worker has no letters to measure. */
+export function nameWidth(name: string) {
+  let width = 0;
+  for (const letter of name) {
+    if ("iIl ".includes(letter)) width += 3.8;
+    else if ("frt".includes(letter)) width += 5.3;
+    else if ("mw".includes(letter)) width += 11;
+    else width += letter < "a" ? 9.1 : 7.4;
+  }
+  return width;
+}
+
 /** Writes a name into a heap, or beside it where there is room, or not at all. */
 function countryNames(
   heaps: Heap[],
@@ -447,9 +459,11 @@ function countryNames(
     if (!heap.count) break;
     const r = heap.width / 2;
     const [cx, cy] = [heap.x + r, heap.y + r];
-    const half = heap.name.length * 3.7 * density;
+    const half = (nameWidth(heap.name) / 2) * density;
+    // The name stands a little above the middle, where the heap is narrower.
+    const room = Math.sqrt(Math.max(0, r * r - (11 * density) ** 2));
     // Large grains leave gaps, in which a name could not be read.
-    if (step < 7 * density && r > half + density && r > 24 * density) {
+    if (step < 7 * density && room > half && r > 24 * density) {
       list.push({
         x: cx,
         y: cy,
